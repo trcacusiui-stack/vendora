@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vendora - Your Online Store (Philippines)</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        /* Logo styles */
+        .logo-link {
+            display: flex;
+            align-items: center;
+            text-decoration: none;
+            margin-right: 20px;
+        }
+
+        .logo-img {
+            height: 55px;
+            width: auto;
+            object-fit: contain;
+            transition: transform 0.3s ease;
+        }
+
+        .logo-img:hover {
+            transform: scale(1.05);
+        }
+
+        /* Ensure products display */
+        .products {
+            display: grid !important;
+            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)) !important;
+            gap: 30px !important;
+            padding: 40px !important;
+            max-width: 1400px !important;
+            margin: 0 auto !important;
+        }
+
+        .card {
+            display: block !important;
+            background: white !important;
+            border-radius: 16px !important;
+            padding: 20px !important;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.08) !important;
+        }
+
+        .card img {
+            width: 100% !important;
+            height: 180px !important;
+            object-fit: cover !important;
+            border-radius: 12px !important;
+            display: block !important;
+        }
+    </style>
+    <base target="_blank">
+</head>
+<body>
+
+    <!-- STORE PAGE -->
+    <div id="storePage">
+
+        <!-- Header -->
+        <header>
+            <a href="#" onclick="showPage('home', event); return false;" class="logo-link">
+                <img src="vendora_logo_header.png" alt="Vendora" class="logo-img">
+            </a>
+            <input type="text" id="search" placeholder="Search products..." onkeyup="renderProducts()" class="search">
+            <select id="category" onchange="renderProducts()">
+                <option>All</option>
+                <option>Electronics</option>
+                <option>Fashion</option>
+                <option>Home</option>
+            </select>
+            <button class="cart-btn" onclick="showCart()">🛒 Cart (<span id="cartCount">0</span>)</button>
+            <button class="auth-toggle-btn" onclick="toggleAuthModal()">👤 Login / Sign Up</button>
+            <button id="themeToggle" class="theme-btn" onclick="toggleTheme()" title="Toggle Dark/Light Mode">☀️</button>
+        </header>
+
+        <!-- Navigation Menu -->
+        <nav class="main-nav">
+            <a href="#" onclick="return showPage('home', event)" class="active">Home</a>
+            <a href="#" onclick="return showPage('about', event)">About Us</a>
+            <a href="#" onclick="return showPage('contact', event)">Contact</a>
+            <a href="#" onclick="return showPage('terms', event)">Terms & Conditions</a>
+        </nav>
+
+        <!-- HOME PAGE -->
+        <div id="homePage" class="page-content">
+            <!-- Auth Modal Overlay -->
+            <div id="authModal" class="auth-modal" style="display: none;">
+                <div class="auth-modal-content">
+                    <span class="close-auth" onclick="toggleAuthModal()">&times;</span>
+
+                    <!-- Logo -->
+                    <div class="auth-logo">
+                        <img src="vendora_logo_modal.png" alt="Vendora" class="auth-logo-img">
+                    </div>
+
+                    <!-- Auth Tabs -->
+                    <div class="auth-tabs">
+                        <button class="auth-tab active" onclick="switchAuthTab('login')">Login</button>
+                        <button class="auth-tab" onclick="switchAuthTab('signup')">Sign Up</button>
+                    </div>
+
+                    <!-- Login Form -->
+                    <div id="loginForm" class="auth-form active">
+                        <h2>Welcome Back!</h2>
+                        <p class="auth-subtitle">Login to access your account</p>
+                        <input type="email" id="loginEmail" placeholder="Email Address" required>
+                        <input type="password" id="loginPassword" placeholder="Password" required>
+                        <div class="auth-options">
+                            <label><input type="checkbox"> Remember me</label>
+                            <a href="#" onclick="alert('Password reset feature coming soon!'); return false;">Forgot Password?</a>
+                        </div>
+                        <button class="auth-submit-btn" onclick="handleLogin()">Login</button>
+                        <p class="auth-switch">Don't have an account? <span onclick="switchAuthTab('signup')">Sign up here</span></p>
+                    </div>
+
+                    <!-- Signup Form -->
+                    <div id="signupForm" class="auth-form">
+                        <h2>Create Account</h2>
+                        <p class="auth-subtitle">Join Vendora today</p>
+                        <input type="text" id="signupName" placeholder="Full Name" required>
+                        <input type="email" id="signupEmail" placeholder="Email Address" required>
+                        <input type="password" id="signupPassword" placeholder="Create Password" required>
+                        <input type="password" id="signupConfirmPassword" placeholder="Confirm Password" required>
+                        <div class="auth-options">
+                            <label><input type="checkbox" id="termsAgree"> I agree to the <a href="#" onclick="showPage('terms', event); toggleAuthModal(); return false;">Terms & Conditions</a></label>
+                        </div>
+                        <button class="auth-submit-btn" onclick="handleSignup()">Create Account</button>
+                        <p class="auth-switch">Already have an account? <span onclick="switchAuthTab('login')">Login here</span></p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- User Welcome Banner (shown when logged in) -->
+            <div id="userBanner" class="user-banner" style="display: none;">
+                <div class="user-info">
+                    <span class="user-avatar">👤</span>
+                    <span id="userNameDisplay">Welcome, Guest!</span>
+                </div>
+                <button class="logout-btn" onclick="handleLogout()">Logout</button>
+            </div>
+
+            <main class="products" id="products"></main>
+        </div>
+
+        <!-- ABOUT US PAGE -->
+        <div id="aboutPage" class="page-content" style="display:none;">
+            <div class="about-container">
+                <div class="about-hero">
+                    <h1>About Vendora</h1>
+                    <p class="tagline">Your Trusted Shopping Destination Since 2020</p>
+                </div>
+
+                <div class="about-section">
+                    <div class="about-card">
+                        <div class="icon">🚀</div>
+                        <h2>Our Story</h2>
+                        <p>Founded in 2020, Vendora began with a simple mission: to make quality products accessible to everyone. What started as a small home-based operation has grown into a trusted online marketplace serving thousands of satisfied customers across the Philippines.</p>
+                        <p>We started by selling electronics from our garage, and through dedication to customer satisfaction and quality products, we've expanded to offer thousands of items across Electronics, Fashion, and Home categories.</p>
+                    </div>
+
+                    <div class="about-card">
+                        <div class="icon">💎</div>
+                        <h2>Our Mission</h2>
+                        <p>We believe shopping should be easy, enjoyable, and affordable. Our mission is to connect you with the best products while providing exceptional service that exceeds your expectations every single time.</p>
+                        <p>We carefully curate our product selection to ensure every item meets our high standards for quality, value, and reliability. When you shop with Vendora, you're not just buying a product – you're investing in peace of mind.</p>
+                    </div>
+
+                    <div class="about-card">
+                        <div class="icon">🌟</div>
+                        <h2>Our Values</h2>
+                        <ul>
+                            <li><strong>Customer First:</strong> Your satisfaction is our top priority. We listen, respond, and adapt to meet your needs.</li>
+                            <li><strong>Quality Guaranteed:</strong> Every product in our store meets strict quality standards. If we wouldn't use it, we won't sell it.</li>
+                            <li><strong>Honest Pricing:</strong> No hidden fees, no surprise charges. The price you see is the price you pay.</li>
+                            <li><strong>Fast & Reliable Shipping:</strong> We process orders quickly and partner with trusted carriers to ensure timely delivery.</li>
+                            <li><strong>Sustainable Practices:</strong> We're committed to reducing our environmental impact through eco-friendly packaging.</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="stats-section">
+                    <div class="stat">
+                        <h3>50,000+</h3>
+                        <p>Happy Customers</p>
+                    </div>
+                    <div class="stat">
+                        <h3>10,000+</h3>
+                        <p>Quality Products</p>
+                    </div>
+                    <div class="stat">
+                        <h3>24/7</h3>
+                        <p>Customer Support</p>
+                    </div>
+                    <div class="stat">
+                        <h3>99%</h3>
+                        <p>Satisfaction Rate</p>
+                    </div>
+                </div>
+
+                <div class="team-section">
+                    <h2>Meet Our Leadership Team</h2>
+                    <div class="team-grid">
+                        <div class="team-member">
+                            <div class="avatar">👨‍💼</div>
+                            <h4>Roger H. Jambaro III</h4>
+                            <p>Founder & CEO</p>
+                            <small>Visionary leader with 15+ years in e-commerce</small>
+                        </div>
+                        <div class="team-member">
+                            <div class="avatar">👩‍💼</div>
+                            <h4>Mike T. Ceejay Gallenero</h4>
+                            <p>Chief Operating Officer</p>
+                            <small>Operations expert ensuring smooth fulfillment</small>
+                        </div>
+                        <div class="team-member">
+                            <div class="avatar">👨‍💻</div>
+                            <h4>Tristan Alexander C. Cusi</h4>
+                            <p>Chief Technology Officer</p>
+                            <small>Tech innovator building seamless experiences</small>
+                        </div>
+                        <div class="team-member">
+                            <div class="avatar">👩‍🎨</div>
+                            <h4>James Lau-a</h4>
+                            <p>Creative Director</p>
+                            <small>Designing beautiful, user-friendly interfaces</small>
+                        </div>
+                        <div class="team-member">
+                            <div class="avatar">👨‍💰</div>
+                            <h4>Ej G. Borcillo</h4>
+                            <p>Chief Financial Officer</p>
+                            <small>Financial strategist driving sustainable growth</small>
+                        </div>
+                        <div class="team-member">
+                            <div class="avatar">👩‍📢</div>
+                            <h4>Jay Pacifico</h4>
+                            <p>Chief Marketing Officer</p>
+                            <small>Brand storyteller connecting with customers</small>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="about-section" style="margin-top: 50px;">
+                    <div class="about-card" style="grid-column: 1 / -1; text-align: center;">
+                        <h2>Why Choose Vendora?</h2>
+                        <p style="font-size: 18px; max-width: 800px; margin: 0 auto;">We're not just another online store. We're your partners in finding the perfect products for your lifestyle. With our commitment to quality, unbeatable prices, and exceptional customer service, shopping has never been this good.</p>
+                        <br>
+                        <p style="font-size: 16px; color: #666;">Join our community of 50,000+ happy customers and experience the Vendora difference today!</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- CONTACT PAGE -->
+        <div id="contactPage" class="page-content" style="display:none;">
+            <div class="contact-container">
+                <div class="contact-hero">
+                    <h1>Get In Touch</h1>
+                    <p>We'd love to hear from you! Our team is ready to assist you with any questions or concerns.</p>
+                </div>
+
+                <div class="contact-grid">
+                    <div class="contact-info">
+                        <h2>Contact Information</h2>
+
+                        <div class="info-item">
+                            <span class="icon">📍</span>
+                            <div>
+                                <h4>Office Address</h4>
+                                <p>123 Commerce Street<br>San Isidro,Lapaz<br>Iloilo,City<br>Philippines</p>
+                            </div>
+                        </div>
+
+                        <div class="info-item">
+                            <span class="icon">📞</span>
+                            <div>
+                                <h4>Phone Support</h4>
+                                <p>Toll Free: 096298830<br>Direct: 09834924443<br>Mon-Fri: 9:00 AM - 6:00 PM PST</p>
+                            </div>
+                        </div>
+
+                        <div class="info-item">
+                            <span class="icon">✉️</span>
+                            <div>
+                                <h4>Email Addresses</h4>
+                                <p>General: info@vendora.com<br>Support: support@vendora.com<br>Sales: sales@vendora.com<br>Returns: returns@vendora.com</p>
+                            </div>
+                        </div>
+
+                        <div class="info-item">
+                            <span class="icon">💬</span>
+                            <div>
+                                <h4>Live Chat</h4>
+                                <p>Available 24/7 for instant support<br>Average response time: Under 2 minutes<br>Click the chat icon in the bottom right</p>
+                            </div>
+                        </div>
+
+                        <div class="social-links">
+                            <h4>Connect With Us</h4>
+                            <div class="social-icons">
+                                <a href="https://facebook.com/vendora" class="social-btn" target="_blank">📘 Facebook</a>
+                                <a href="https://twitter.com/vendora" class="social-btn" target="_blank">🐦 Twitter</a>
+                                <a href="https://instagram.com/vendora" class="social-btn" target="_blank">📸 Instagram</a>
+                                <a href="https://linkedin.com/company/vendora" class="social-btn" target="_blank">💼 LinkedIn</a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="contact-form-container">
+                        <h2>Send Us a Message</h2>
+                        <p style="color: #666; margin-bottom: 25px;">Fill out the form below and we'll get back to you as soon as possible.</p>
+
+                        <form id="contactForm" onsubmit="submitContact(event)">
+                            <div class="form-group">
+                                <label>Full Name *</label>
+                                <input type="text" id="contactName" required placeholder="e.g., Juan Dela Cruz">
+                            </div>
+
+                            <div class="form-group">
+                                <label>Email Address *</label>
+                                <input type="email" id="contactEmail" required placeholder="e.g., juan.delacruz@email.com">
+                            </div>
+
+                            <div class="form-group">
+                                <label>Phone Number (Optional)</label>
+                                <input type="tel" id="contactPhone" placeholder="e.g., +63 912 345 6789">
+                            </div>
+
+                            <div class="form-group">
+                                <label>Subject *</label>
+                                <select id="contactSubject" required>
+                                    <option value="">Select a subject...</option>
+                                    <option value="order">Order Status Inquiry</option>
+                                    <option value="product">Product Information</option>
+                                    <option value="returns">Returns & Refunds</option>
+                                    <option value="shipping">Shipping Question</option>
+                                    <option value="support">Technical Support</option>
+                                    <option value="feedback">Feedback & Suggestions</option>
+                                    <option value="business">Business Partnership</option>
+                                    <option value="other">Other</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label>Order Number (if applicable)</label>
+                                <input type="text" id="orderNumber" placeholder="e.g., VDR-12345678">
+                            </div>
+
+                            <div class="form-group">
+                                <label>Your Message *</label>
+                                <textarea id="contactMessage" rows="6" required placeholder="Please describe your question or concern in detail..."></textarea>
+                            </div>
+
+                            <div class="form-group">
+                                <label style="display: flex; align-items: center; font-weight: normal; cursor: pointer;">
+                                    <input type="checkbox" style="width: auto; margin-right: 10px;">
+                                    <span>I agree to receive follow-up communications regarding my inquiry</span>
+                                </label>
+                            </div>
+
+                            <button type="submit" class="submit-btn">Send Message</button>
+                            <p class="form-note">🔒 Your information is secure and will never be shared with third parties.<br>We typically respond within 24 business hours.</p>
+                        </form>
+                    </div>
+                </div>
+
+                <div class="faq-section">
+                    <h2>Frequently Asked Questions</h2>
+                    <div class="faq-grid">
+                        <div class="faq-item">
+                            <h4>How do I track my order?</h4>
+                            <p>Once your order ships, you'll receive an email with a tracking number. You can also track your order in your account dashboard under "My Orders."</p>
+                        </div>
+                        <div class="faq-item">
+                            <h4>What is your return policy?</h4>
+                            <p>We offer a 30-day return policy for most items. Products must be in original condition with tags attached. Some items like intimate apparel and perishables cannot be returned.</p>
+                        </div>
+                        <div class="faq-item">
+                            <h4>Do you ship internationally?</h4>
+                            <p>Yes! We currently ship to over 100 countries worldwide. International shipping costs and delivery times vary by location. Import duties may apply.</p>
+                        </div>
+                        <div class="faq-item">
+                            <h4>How can I modify my order?</h4>
+                            <p>Contact us within 2 hours of placing your order for modifications. After this window, we begin processing and may not be able to make changes.</p>
+                        </div>
+                        <div class="faq-item">
+                            <h4>What payment methods do you accept?</h4>
+                            <p>We accept all major credit cards (Visa, MasterCard, Amex, Discover), GCash, Maya, PayPal, and Cash on Delivery (COD) for orders within the Philippines.</p>
+                        </div>
+                        <div class="faq-item">
+                            <h4>Is my payment information secure?</h4>
+                            <p>Absolutely! We use SSL encryption and are PCI DSS compliant. Your payment details are never stored on our servers.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 40px; border-radius: 16px; text-align: center; margin-top: 40px;">
+                    <h3 style="margin-bottom: 15px; font-size: 24px;">Need Immediate Assistance?</h3>
+                    <p style="font-size: 16px; opacity: 0.9; margin-bottom: 20px;">Our customer support team is available 24/7 to help you with any urgent matters.</p>
+                    <a href="tel:+639634924443" style="display: inline-block; background: white; color: #667eea; padding: 12px 30px; border-radius: 25px; text-decoration: none; font-weight: 600;">Call Us Now</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- TERMS & CONDITIONS PAGE -->
+        <div id="termsPage" class="page-content" style="display:none;">
+            <div class="terms-container">
+                <div class="terms-header">
+                    <h1>Terms & Conditions</h1>
+                    <p class="last-updated">Last Updated: April 14, 2026</p>
+                </div>
+
+                <div class="terms-content">
+                    <div class="terms-nav">
+                        <h3>Quick Navigation</h3>
+                        <a href="#" class="terms-link active" onclick="return showTermsSection('section1', event)">General Terms</a>
+                        <a href="#" class="terms-link" onclick="return showTermsSection('section2', event)">Privacy Policy</a>
+                        <a href="#" class="terms-link" onclick="return showTermsSection('section3', event)">Shipping & Returns</a>
+                        <a href="#" class="terms-link" onclick="return showTermsSection('section4', event)">Payment Terms</a>
+                    </div>
+
+                    <div class="terms-sections">
+
+                        <!-- SECTION 1: GENERAL TERMS -->
+                        <div id="section1" class="terms-section active">
+                            <h2>1. General Terms of Service</h2>
+
+                            <h3>1.1 Acceptance of Terms</h3>
+                            <p>By accessing, browsing, or using the Vendora website and services, you acknowledge that you have read, understood, and agree to be bound by these Terms and Conditions. If you do not agree to all terms and conditions, please do not use our services. These terms constitute a legally binding agreement between you and Vendora Inc.</p>
+
+                            <h3>1.2 Modifications to Terms</h3>
+                            <p>We reserve the right to modify these terms at any time without prior notice. Changes will be effective immediately upon posting to the website. Your continued use of the site following any changes indicates your acceptance of the modified terms. We encourage you to review these terms periodically.</p>
+
+                            <h3>1.3 Eligibility</h3>
+                            <p>You must be at least 18 years of age to use our services. By using Vendora, you represent and warrant that you are at least 18 years old and have the legal capacity to enter into binding contracts. If you are using the site on behalf of an entity, you represent that you have authority to bind that entity to these terms.</p>
+
+                            <h3>1.4 Account Registration and Security</h3>
+                            <p>To access certain features, you must register for an account. You agree to:</p>
+                            <ul>
+                                <li>Provide accurate, current, and complete information during registration</li>
+                                <li>Maintain and promptly update your account information</li>
+                                <li>Keep your password secure and confidential</li>
+                                <li>Notify us immediately of any unauthorized access or security breach</li>
+                                <li>Accept responsibility for all activities that occur under your account</li>
+                            </ul>
+                            <p>We reserve the right to terminate accounts, remove content, or cancel orders at our sole discretion.</p>
+
+                            <h3>1.5 Prohibited Activities</h3>
+                            <p>You agree not to use our services for any unlawful purpose or to engage in any activity that:</p>
+                            <ul>
+                                <li>Violates any applicable local, state, national, or international law</li>
+                                <li>Infringes upon intellectual property rights or proprietary rights</li>
+                                <li>Transmits harmful code, viruses, malware, or other destructive features</li>
+                                <li>Engages in fraudulent activities, phishing, or identity theft</li>
+                                <li>Harasses, abuses, or harms other users or individuals</li>
+                                <li>Interferes with the proper working of the website</li>
+                                <li>Attempts to gain unauthorized access to any portion of the site</li>
+                            </ul>
+
+                            <h3>1.6 Intellectual Property</h3>
+                            <p>All content on this website, including text, graphics, logos, images, and software, is the property of Vendora or its content suppliers and is protected by Philippines and international copyright laws.</p>
+
+                            <h3>1.7 Limitation of Liability</h3>
+                            <p>To the fullest extent permitted by applicable law, Vendora shall not be liable for any indirect, incidental, special, consequential, or punitive damages, including without limitation, loss of profits, data, use, goodwill, or other intangible losses, resulting from your access to or use of or inability to access or use the services.</p>
+                        </div>
+
+                        <!-- SECTION 2: PRIVACY POLICY -->
+                        <div id="section2" class="terms-section">
+                            <h2>2. Privacy Policy</h2>
+
+                            <h3>2.1 Information We Collect</h3>
+                            <p>We collect several types of information from and about users of our website, including:</p>
+                            <ul>
+                                <li><strong>Personal Identifiers:</strong> Name, email address, postal address, phone number</li>
+                                <li><strong>Payment Information:</strong> Credit card numbers, billing address (processed securely)</li>
+                                <li><strong>Commercial Information:</strong> Records of products purchased, order history</li>
+                                <li><strong>Internet Activity:</strong> Browsing history, search history, interaction with our website</li>
+                                <li><strong>Device Information:</strong> IP address, browser type, operating system</li>
+                            </ul>
+
+                            <h3>2.2 How We Use Your Information</h3>
+                            <p>We use the information we collect to:</p>
+                            <ul>
+                                <li>Process, fulfill, and manage your orders and transactions</li>
+                                <li>Provide customer support and respond to your inquiries</li>
+                                <li>Send transactional emails (order confirmations, shipping notifications)</li>
+                                <li>Send promotional communications (with your consent)</li>
+                                <li>Improve our website, products, and services</li>
+                                <li>Personalize your shopping experience</li>
+                                <li>Detect, prevent, and address fraud and security issues</li>
+                            </ul>
+
+                            <h3>2.3 Data Security Measures</h3>
+                            <p>We implement a variety of security measures to maintain the safety of your personal information:</p>
+                            <ul>
+                                <li>All sensitive information is transmitted via Secure Socket Layer (SSL) technology</li>
+                                <li>We are PCI DSS (Payment Card Industry Data Security Standard) compliant</li>
+                                <li>We use industry-standard encryption for data at rest and in transit</li>
+                                <li>Regular security audits and vulnerability assessments</li>
+                                <li>Limited employee access to personal data on a need-to-know basis</li>
+                            </ul>
+
+                            <h3>2.4 Cookies and Tracking Technologies</h3>
+                            <p>We use cookies and similar tracking technologies to track activity on our service and hold certain information. You can instruct your browser to refuse all cookies or to indicate when a cookie is being sent.</p>
+
+                            <h3>2.5 Third-Party Disclosure</h3>
+                            <p>We do not sell, trade, or otherwise transfer your personally identifiable information to outside parties except as described below:</p>
+                            <ul>
+                                <li><strong>Service Providers:</strong> We may share information with trusted third parties who assist us in operating our website</li>
+                                <li><strong>Legal Compliance:</strong> We may disclose information when required by law</li>
+                                <li><strong>Business Transfers:</strong> In the event of a merger, acquisition, or sale of assets</li>
+                            </ul>
+
+                            <h3>2.6 Your Privacy Rights</h3>
+                            <p>Under the Philippines Data Privacy Act of 2012, you have the following rights regarding your personal data:</p>
+                            <ul>
+                                <li>The right to access personal information we hold about you</li>
+                                <li>The right to request correction of inaccurate data</li>
+                                <li>The right to request deletion of your personal data</li>
+                                <li>The right to object to or restrict processing of your data</li>
+                                <li>The right to withdraw consent for marketing communications</li>
+                                <li>The right to data portability</li>
+                            </ul>
+                            <p>To exercise these rights, please contact us at privacy@vendora.com.</p>
+
+                            <h3>2.7 Children's Privacy</h3>
+                            <p>Our services are not intended for use by children under 13 years of age. We do not knowingly collect personal information from children under 13.</p>
+                        </div>
+
+                        <!-- SECTION 3: SHIPPING & RETURNS -->
+                        <div id="section3" class="terms-section">
+                            <h2>3. Shipping & Returns Policy</h2>
+
+                            <h3>3.1 Order Processing</h3>
+                            <p>All orders are processed within 1-2 business days (excluding weekends and holidays). You will receive a confirmation email once your order has been placed and another notification when your order has shipped.</p>
+
+                            <h3>3.2 Shipping Rates and Delivery Estimates</h3>
+                            <table style="width:100%; border-collapse: collapse; margin: 20px 0;">
+                                <tr style="background: #f5f5f5;">
+                                    <th style="padding: 12px; border: 1px solid #ddd; text-align: left;">Shipping Method</th>
+                                    <th style="padding: 12px; border: 1px solid #ddd; text-align: left;">Cost</th>
+                                    <th style="padding: 12px; border: 1px solid #ddd; text-align: left;">Delivery Time</th>
+                                </tr>
+                                <tr>
+                                    <td style="padding: 12px; border: 1px solid #ddd;">Standard Shipping</td>
+                                    <td style="padding: 12px; border: 1px solid #ddd;">₱299 (Free over ₱2,500)</td>
+                                    <td style="padding: 12px; border: 1px solid #ddd;">5-7 business days</td>
+                                </tr>
+                                <tr>
+                                    <td style="padding: 12px; border: 1px solid #ddd;">Express Shipping</td>
+                                    <td style="padding: 12px; border: 1px solid #ddd;">₱650</td>
+                                    <td style="padding: 12px; border: 1px solid #ddd;">2-3 business days</td>
+                                </tr>
+                                <tr>
+                                    <td style="padding: 12px; border: 1px solid #ddd;">Same-Day Delivery (Metro Manila)</td>
+                                    <td style="padding: 12px; border: 1px solid #ddd;">₱1,250</td>
+                                    <td style="padding: 12px; border: 1px solid #ddd;">Same day (order before 12 PM)</td>
+                                </tr>
+                            </table>
+
+                            <h3>3.3 International Shipping</h3>
+                            <p>We currently ship to over 100 countries worldwide. International shipping rates are calculated at checkout. Please note:</p>
+                            <ul>
+                                <li>Delivery times for international orders typically range from 7-21 business days</li>
+                                <li>Import duties, taxes, and customs clearance fees are the responsibility of the recipient</li>
+                                <li>We are not responsible for delays caused by customs processing</li>
+                            </ul>
+
+                            <h3>3.4 Return Policy Overview</h3>
+                            <p>We want you to be completely satisfied with your purchase. If you're not happy with your order, we accept returns under the following conditions:</p>
+                            <ul>
+                                <li>Items must be returned within 30 days of the delivery date</li>
+                                <li>Items must be in original, unused condition with all original packaging</li>
+                                <li>All tags, labels, and protective materials must be attached</li>
+                                <li>A valid proof of purchase is required</li>
+                            </ul>
+
+                            <h3>3.5 Non-Returnable Items</h3>
+                            <p>The following items cannot be returned or exchanged:</p>
+                            <ul>
+                                <li>Perishable goods (food, flowers, plants)</li>
+                                <li>Intimate apparel (undergarments, swimwear) for hygiene reasons</li>
+                                <li>Personalized or customized products</li>
+                                <li>Digital products and gift cards</li>
+                                <li>Items marked as "Final Sale" or "Non-Returnable"</li>
+                            </ul>
+
+                            <h3>3.6 Refund Process</h3>
+                            <p>Once we receive your return and inspect the item, we will process your refund:</p>
+                            <ul>
+                                <li>Refunds are issued to the original payment method within 5-7 business days</li>
+                                <li>Original shipping costs are non-refundable unless the return is due to our error</li>
+                                <li>Return shipping costs are the responsibility of the customer unless the item is defective</li>
+                            </ul>
+
+                            <h3>3.7 Damaged or Defective Items</h3>
+                            <p>If you receive a damaged, defective, or incorrect item, please contact us within 48 hours of delivery. We will require photos of the damage/defect. We will arrange for a replacement or full refund, including shipping costs.</p>
+                        </div>
+
+                        <!-- SECTION 4: PAYMENT TERMS -->
+                        <div id="section4" class="terms-section">
+                            <h2>4. Payment Terms</h2>
+
+                            <h3>4.1 Accepted Payment Methods</h3>
+                            <p>We accept the following payment methods for purchases made through our website:</p>
+                            <ul>
+                                <li>Credit and Debit Cards: Visa, MasterCard, American Express, Discover</li>
+                                <li>Digital Wallets: GCash, Maya, PayPal, Apple Pay, Google Pay</li>
+                                <li>Cash on Delivery (COD) - Available for orders within the Philippines</li>
+                                <li>Vendora Gift Cards and Store Credit</li>
+                                <li>Buy Now, Pay Later: Atome, BillEase (available for orders over ₱1,000)</li>
+                            </ul>
+                            <p>All prices are displayed and charged in Philippine Peso (PHP).</p>
+
+                            <h3>4.2 Pricing and Availability</h3>
+                            <p>All prices displayed on our website are in Philippine Peso (PHP) inclusive of 12% VAT unless otherwise stated. We reserve the right to modify prices, discontinue products, or change product specifications at any time. Price changes do not affect orders that have already been placed and confirmed.</p>
+
+                            <h3>4.3 Billing Authorization</h3>
+                            <p>By providing payment information and placing an order, you represent and warrant that:</p>
+                            <ul>
+                                <li>You are legally authorized to use the payment method provided</li>
+                                <li>The information you provide is true, accurate, and complete</li>
+                                <li>You authorize us to charge the specified amount to your payment method</li>
+                            </ul>
+
+                            <h3>4.4 Value Added Tax (VAT)</h3>
+                            <p>All prices on our website are inclusive of 12% Value Added Tax (VAT) as required by Philippine law. A VAT invoice can be provided upon request for business customers.</p>
+
+                            <h3>4.5 Promotional Codes and Discounts</h3>
+                            <p>From time to time, we may offer promotional codes, coupons, or discounts. The following terms apply:</p>
+                            <ul>
+                                <li>Only one promotional code may be used per order unless otherwise stated</li>
+                                <li>Promotional codes cannot be combined with other offers unless explicitly permitted</li>
+                                <li>Promotional codes have expiration dates and must be used before expiry</li>
+                                <li>Promotional codes are not valid on sale items unless specified</li>
+                            </ul>
+
+                            <h3>4.6 Fraud Prevention</h3>
+                            <p>We employ advanced fraud detection and prevention measures. We reserve the right to request additional verification for high-value orders, cancel orders that appear fraudulent, and report fraudulent activities to law enforcement.</p>
+
+                            <h3>4.7 Chargebacks and Disputes</h3>
+                            <p>If you have a problem with your order, we encourage you to contact our customer service team first. If you initiate a chargeback without first contacting us, we reserve the right to terminate your account and refuse future orders.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="terms-footer">
+                    <p>Questions about our terms? <a href="#" onclick="showPage('contact', event); return false;">Contact our support team</a> for clarification.</p>
+                    <p style="margin-top: 15px; font-size: 14px; color: #888;">These terms constitute the entire agreement between you and Vendora regarding the use of our services.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- FOOTER -->
+        <footer class="main-footer">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h4>Vendora</h4>
+                    <p>Your trusted online marketplace for quality products at great prices. Shop with confidence.</p>
+                </div>
+                <div class="footer-section">
+                    <h4>Quick Links</h4>
+                    <ul>
+                        <li><a href="#" onclick="showPage('home', event); return false;">Home</a></li>
+                        <li><a href="#" onclick="showPage('about', event); return false;">About Us</a></li>
+                        <li><a href="#" onclick="showPage('contact', event); return false;">Contact</a></li>
+                        <li><a href="#" onclick="showPage('terms', event); return false;">Terms & Conditions</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h4>Customer Service</h4>
+                    <ul>
+                        <li><a href="#" onclick="showPage('contact', event); return false;">Help Center</a></li>
+                        <li><a href="#" onclick="showPage('terms', event); return false;">Returns Policy</a></li>
+                        <li><a href="#" onclick="showPage('terms', event); return false;">Shipping Info</a></li>
+                        <li><a href="#" onclick="showPage('contact', event); return false;">Track Order</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h4>Connect</h4>
+                    <div class="footer-social">
+                        <a href="https://facebook.com/vendora" target="_blank">📘</a>
+                        <a href="https://twitter.com/vendora" target="_blank">🐦</a>
+                        <a href="https://instagram.com/vendora" target="_blank">📸</a>
+                        <a href="https://linkedin.com/company/vendora" target="_blank">💼</a>
+                    </div>
+                    <p class="copyright">&copy; 2026 Vendora Inc. All rights reserved.</p>
+                </div>
+            </div>
+        </footer>
+
+    </div>
+    <script src="script.js"></script>
+</body>
+</html>
